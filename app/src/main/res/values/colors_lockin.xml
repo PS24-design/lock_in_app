@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FocusLock dashboard palette. Prefixed to avoid clashing with existing colors.xml -->
+    <color name="lockin_background">#0E0E11</color>
+    <color name="lockin_surface">#1A1A1F</color>
+    <color name="lockin_surface_variant">#232329</color>
+    <color name="lockin_border">#2A2A31</color>
+    <color name="lockin_accent">#8B5CF6</color>
+    <color name="lockin_accent_dark">#6D28D9</color>
+    <color name="lockin_text_primary">#F5F5F7</color>
+    <color name="lockin_text_secondary">#9A9AA2</color>
+    <color name="lockin_danger">#DC2626</color>
+    <color name="lockin_warning">#F59E0B</color>
+    <color name="lockin_white">#FFFFFF</color>
+
+    <!-- Per-app icon background tints -->
+    <color name="lockin_icon_instagram">#E1306C</color>
+    <color name="lockin_icon_tiktok">#111111</color>
+    <color name="lockin_icon_youtube">#FF0000</color>
+    <color name="lockin_icon_twitter">#1D9BF0</color>
+</resources>
