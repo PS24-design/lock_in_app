@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "670205408298",
+    "project_id": "veto-app-blocker",
+    "storage_bucket": "veto-app-blocker.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:670205408298:android:a8b6d44b3914a5e99a7f53",
+        "android_client_info": {
+          "package_name": "com.pauline24.LockIn"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGeR70G9WR_0hq6KnWcw28MWdfnyQT_aQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

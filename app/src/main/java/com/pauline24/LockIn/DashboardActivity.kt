@@ -1,132 +1,125 @@
+@file:Suppress("PackageName")
+
 package com.pauline24.LockIn
 
-import android.app.AlertDialog
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.bumptech.glide.Glide
+import com.google.firebase.auth.FirebaseAuth
 import com.pauline24.LockIn.databinding.ActivityDashboardBinding
-// BlockedApp and TimerActivity are in this same package, so no import needed for them
 
 class DashboardActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDashboardBinding
-    private lateinit var appAdapter: BlockedAppAdapter
+    private lateinit var keywordAdapter: BlockedKeywordAdapter
 
-    // Working copy of the blocked-app list. Replace the seed data below with whatever
-    // your app actually persists (Room / SharedPreferences / real installed-app query).
-    private val blockedApps = mutableListOf(
-        BlockedApp(
-            packageName = "com.instagram.android",
-            displayName = "Instagram",
-            category = "Social Network",
-            iconRes = android.R.drawable.ic_menu_camera,
-            iconBackgroundColorRes = R.color.lockin_icon_instagram,
-            isBlocked = true
-        ),
-        BlockedApp(
-            packageName = "com.zhiliaoapp.musically",
-            displayName = "TikTok",
-            category = "Social Network",
-            iconRes = android.R.drawable.ic_media_play,
-            iconBackgroundColorRes = R.color.lockin_icon_tiktok,
-            isBlocked = true
-        ),
-        BlockedApp(
-            packageName = "com.google.android.youtube",
-            displayName = "YouTube",
-            category = "Video / Entertainment",
-            iconRes = android.R.drawable.ic_menu_slideshow,
-            iconBackgroundColorRes = R.color.lockin_icon_youtube,
-            isBlocked = false
-        ),
-        BlockedApp(
-            packageName = "com.twitter.android",
-            displayName = "X / Twitter",
-            category = "Social & News",
-            iconRes = android.R.drawable.ic_menu_share,
-            iconBackgroundColorRes = R.color.lockin_icon_twitter,
-            isBlocked = true
-        )
-    )
+    private val blockedKeywords = mutableListOf<BlockedKeyword>()
 
-    // Chip id -> block duration in milliseconds
-    private val durationByChipId = mapOf(
-        R.id.chip1Hour to 60L * 60_000,
-        R.id.chip4Hours to 4 * 60L * 60_000,
-        R.id.chip8Hours to 8 * 60L * 60_000,
-        R.id.chip1Day to 24 * 60L * 60_000,
-        R.id.chip3Days to 3 * 24 * 60L * 60_000,
-        R.id.chip7Days to 7 * 24 * 60L * 60_000
-    )
-
-    private var selectedDurationMillis: Long = durationByChipId[R.id.chip4Hours]!!
+    private val prefs by lazy {
+        getSharedPreferences("VetoPrefs", MODE_PRIVATE)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityDashboardBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setupAppList()
-        setupDurationChips()
+        loadKeywords()
+        setupKeywordList()
         setupActions()
+        loadUserProfile()
     }
 
-    private fun setupAppList() {
-        appAdapter = BlockedAppAdapter { position, isBlocked ->
-            blockedApps[position].isBlocked = isBlocked
-            // TODO: persist the change (Room / SharedPreferences / your blocking service)
+    private fun loadUserProfile() {
+        val user = FirebaseAuth.getInstance().currentUser
+        val photoUrl = user?.photoUrl
+        if (photoUrl != null) {
+            Glide.with(this)
+                .load(photoUrl)
+                .circleCrop()
+                .placeholder(android.R.drawable.ic_menu_myplaces)
+                .error(android.R.drawable.ic_menu_myplaces)
+                .into(binding.imgProfileAvatar)
         }
-        binding.recyclerBlockedApps.layoutManager = LinearLayoutManager(this)
-        binding.recyclerBlockedApps.adapter = appAdapter
-        appAdapter.submitList(blockedApps.toList())
     }
 
-    private fun setupDurationChips() {
-        binding.chipGroupDuration.setOnCheckedStateChangeListener { _, checkedIds ->
-            val chipId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
-            durationByChipId[chipId]?.let { selectedDurationMillis = it }
+    private fun loadKeywords() {
+        val savedSet = prefs.getStringSet("blocked_keywords", null)
+        if (savedSet.isNullOrEmpty()) {
+            // Default seed list
+            blockedKeywords.addAll(
+                listOf(
+                    BlockedKeyword(text = "clickbait", matchType = "Contains"),
+                    BlockedKeyword(text = "gaming livestreams", matchType = "Contains"),
+                    BlockedKeyword(text = "political debates", matchType = "Exact phrase"),
+                    BlockedKeyword(text = "shorts rabbit hole", matchType = "Contains"),
+                    BlockedKeyword(text = "spoilers", matchType = "Contains"),
+                )
+            )
+            saveKeywords()
+        } else {
+            for (item in savedSet) {
+                val parts = item.split("|", limit = 2)
+                if (parts.size == 2) {
+                    blockedKeywords.add(BlockedKeyword(text = parts[0], matchType = parts[1]))
+                }
+            }
         }
+    }
+
+    private fun saveKeywords() {
+        val serializedSet = blockedKeywords.map { "${it.text}|${it.matchType}" }.toSet()
+        prefs.edit {
+            putStringSet("blocked_keywords", serializedSet)
+        }
+    }
+
+    private fun setupKeywordList() {
+        keywordAdapter = BlockedKeywordAdapter { keyword ->
+            blockedKeywords.remove(keyword)
+            saveKeywords()
+            updateKeywordList()
+        }
+        binding.recyclerBlockedKeywords.layoutManager = LinearLayoutManager(this)
+        binding.recyclerBlockedKeywords.adapter = keywordAdapter
+        updateKeywordList()
+    }
+
+    private fun updateKeywordList() {
+        keywordAdapter.submitList(blockedKeywords.toList())
+        binding.tvBlockedKeywordsHeader.text = "Blocked keywords (${blockedKeywords.size})"
     }
 
     private fun setupActions() {
-        binding.btnLock.setOnClickListener {
-            val activeApps = blockedApps.filter { it.isBlocked }.map { it.packageName }.toSet()
-
-            // TimerActivity reads its countdown from these exact SharedPreferences keys —
-            // "FocusPrefs" / "duration" / "startTime" — not from Intent extras.
-            getSharedPreferences("FocusPrefs", Context.MODE_PRIVATE).edit()
-                .putLong("duration", selectedDurationMillis)
-                .putLong("startTime", System.currentTimeMillis())
-                .putStringSet("blockedPackages", activeApps) // available if/when a blocking service needs it
-                .apply()
-
-            startActivity(Intent(this, TimerActivity::class.java))
+        // Load keyword filtering switch state
+        val filteringEnabled = prefs.getBoolean("keyword_filtering_enabled", true)
+        binding.switchKeywordFiltering.isChecked = filteringEnabled
+        binding.switchKeywordFiltering.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("keyword_filtering_enabled", isChecked) }
         }
 
-        binding.btnEmergencyUnlock.setOnClickListener {
-            showEmergencyUnlockDialog()
-        }
-
-        binding.rowAdvancedSettings.setOnClickListener {
-            // TODO: replace with your actual Advanced Settings screen once it exists
-            // startActivity(Intent(this, AdvancedSettingsActivity::class.java))
-        }
-    }
-
-    private fun showEmergencyUnlockDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("Request Temporary Bypass")
-            .setMessage(
-                "This grants a strict 15-30 minute grace period. Blocks will resume automatically " +
-                        "once it ends. Continue?"
-            )
-            .setPositiveButton("Request Bypass") { dialog, _ ->
-                // TODO: kick off your real bypass/grace-period flow (e.g. pause the blocking service)
-                dialog.dismiss()
+        binding.btnAddKeyword.setOnClickListener {
+            val text = binding.etNewKeyword.text.toString().trim()
+            if (text.isEmpty()) {
+                Toast.makeText(this, "Please enter a keyword or phrase", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
-            .setNegativeButton("Cancel") { dialog, _ -> dialog.dismiss() }
-            .show()
+            val matchType = if (binding.chipExact.isChecked) "Exact phrase" else "Contains"
+            blockedKeywords.add(0, BlockedKeyword(text = text, matchType = matchType))
+            saveKeywords()
+            binding.etNewKeyword.text?.clear()
+            updateKeywordList()
+        }
+
+        binding.imgProfileAvatar.setOnClickListener {
+            ProfileBottomSheet().show(supportFragmentManager, "ProfileBottomSheet")
+        }
+
+        binding.navActivity.setOnClickListener {
+            Toast.makeText(this, "Activity screen coming soon", Toast.LENGTH_SHORT).show()
+        }
     }
 }

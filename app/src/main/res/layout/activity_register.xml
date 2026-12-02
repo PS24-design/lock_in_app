@@ -25,7 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Lock in for Discipline and Productivity"
+            android:text="Reclaim your time &amp; attention"
             android:textColor="@color/lockin_text_secondary"
             android:textSize="14sp" />
 

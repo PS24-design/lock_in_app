@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">My Application</string>
+    <string name="app_name">VETO</string>
+    <string name="accessibility_service_description">VETO filters YouTube searches and content based on your blocked keywords.</string>
 </resources>

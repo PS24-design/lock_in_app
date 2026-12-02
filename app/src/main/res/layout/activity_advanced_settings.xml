@@ -66,11 +66,14 @@
 
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/switchPreventUninstall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="true" />
+                android:checked="true"
+                app:showText="false"
+                android:textOn=""
+                android:textOff="" />
 
         </LinearLayout>
 
@@ -113,10 +116,13 @@
 
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/switchWhitelist"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                app:showText="false"
+                android:textOn=""
+                android:textOff="" />
 
         </LinearLayout>
 
@@ -159,11 +165,14 @@
 
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/switchNotifBlocking"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="true" />
+                android:checked="true"
+                app:showText="false"
+                android:textOn=""
+                android:textOff="" />
 
         </LinearLayout>
 
@@ -227,7 +236,6 @@
         android:layout_height="52dp"
         android:text="Reset All Settings"
         android:textColor="@color/lockin_danger"
-        android:backgroundTint="@color/lockin_danger_surface"
         app:strokeColor="@color/lockin_danger"
         app:strokeWidth="1dp"
         app:cornerRadius="14dp"

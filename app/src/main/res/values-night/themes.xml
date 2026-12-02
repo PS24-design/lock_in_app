@@ -1,7 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.MyApplication" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <style name="Base.Theme.FocusLock" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/lockin_accent</item>
+        <item name="colorOnPrimary">@color/lockin_white</item>
+        <item name="android:windowBackground">@color/lockin_background</item>
     </style>
+
+    <style name="Theme.FocusLock" parent="Base.Theme.FocusLock" />
+    <style name="Theme.MyApplication" parent="Theme.FocusLock" />
 </resources>

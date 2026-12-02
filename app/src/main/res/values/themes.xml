@@ -6,4 +6,5 @@
     </style>
 
     <style name="Theme.FocusLock" parent="Base.Theme.FocusLock" />
+    <style name="Theme.MyApplication" parent="Theme.FocusLock" />
 </resources>
