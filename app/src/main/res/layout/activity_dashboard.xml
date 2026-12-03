@@ -333,15 +333,24 @@
                         android:textColorHint="@color/lockin_text_secondary"
                         android:textSize="14sp" />
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAddKeyword"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_button_purple"
+                        android:backgroundTint="@android:color/transparent"
+                        android:insetLeft="0dp"
+                        android:insetTop="0dp"
+                        android:insetRight="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
                         android:text="+"
-                        android:textColor="@color/lockin_white"
-                        android:textSize="20sp" />
+                        android:textColor="@color/lockin_text_primary"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="@color/lockin_border"
+                        app:strokeWidth="1dp" />
 
                 </LinearLayout>
 
