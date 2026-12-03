@@ -3,8 +3,26 @@
         <item name="colorPrimary">@color/lockin_accent</item>
         <item name="colorOnPrimary">@color/lockin_white</item>
         <item name="android:windowBackground">@color/lockin_background</item>
+        <item name="android:statusBarColor">@color/lockin_background</item>
+        <item name="android:navigationBarColor">@color/lockin_background</item>
     </style>
 
     <style name="Theme.FocusLock" parent="Base.Theme.FocusLock" />
     <style name="Theme.MyApplication" parent="Theme.FocusLock" />
+    <style name="CircleImage">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+    <style name="StrictOption" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/bg_strict_option</item>
+        <item name="android:drawableEnd">@drawable/strict_option_check</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textColor">@color/lockin_text_primary</item>
+        <item name="android:textSize">16sp</item>
+    </style>
 </resources>

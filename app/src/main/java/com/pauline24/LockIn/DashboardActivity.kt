@@ -2,13 +2,16 @@
 
 package com.pauline24.LockIn
 
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
+import android.text.TextUtils
+import android.view.View
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.bumptech.glide.Glide
-import com.google.firebase.auth.FirebaseAuth
 import com.pauline24.LockIn.databinding.ActivityDashboardBinding
 
 class DashboardActivity : AppCompatActivity() {
@@ -17,6 +20,7 @@ class DashboardActivity : AppCompatActivity() {
     private lateinit var keywordAdapter: BlockedKeywordAdapter
 
     private val blockedKeywords = mutableListOf<BlockedKeyword>()
+    private var isKeywordsRevealed = false
 
     private val prefs by lazy {
         getSharedPreferences("VetoPrefs", MODE_PRIVATE)
@@ -30,20 +34,46 @@ class DashboardActivity : AppCompatActivity() {
         loadKeywords()
         setupKeywordList()
         setupActions()
-        loadUserProfile()
     }
 
-    private fun loadUserProfile() {
-        val user = FirebaseAuth.getInstance().currentUser
-        val photoUrl = user?.photoUrl
-        if (photoUrl != null) {
-            Glide.with(this)
-                .load(photoUrl)
-                .circleCrop()
-                .placeholder(android.R.drawable.ic_menu_myplaces)
-                .error(android.R.drawable.ic_menu_myplaces)
-                .into(binding.imgProfileAvatar)
+    override fun onResume() {
+        super.onResume()
+        checkAccessibilityStatus()
+        updateAdapterState()
+    }
+
+    private fun updateAdapterState() {
+        val strictActive = prefs.getBoolean("strict_mode_active", false) &&
+                System.currentTimeMillis() < prefs.getLong("strict_mode_end_time", 0L)
+        keywordAdapter.setRevealState(isKeywordsRevealed, strictActive)
+    }
+
+    private fun checkAccessibilityStatus() {
+        if (isAccessibilityServiceEnabled()) {
+            binding.cardAccessibilityWarning.visibility = View.GONE
+        } else {
+            binding.cardAccessibilityWarning.visibility = View.VISIBLE
+            binding.cardAccessibilityWarning.setOnClickListener {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
         }
+    }
+
+    private fun isAccessibilityServiceEnabled(): Boolean {
+        val expectedServiceName = "${packageName}/${VetoAccessibilityService::class.java.name}"
+        val enabledServices = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+        val splitter = TextUtils.SimpleStringSplitter(':')
+        splitter.setString(enabledServices)
+        while (splitter.hasNext()) {
+            val componentName = splitter.next()
+            if (componentName.equals(expectedServiceName, ignoreCase = true)) {
+                return true
+            }
+        }
+        return false
     }
 
     private fun loadKeywords() {
@@ -79,6 +109,12 @@ class DashboardActivity : AppCompatActivity() {
 
     private fun setupKeywordList() {
         keywordAdapter = BlockedKeywordAdapter { keyword ->
+            val strictActive = prefs.getBoolean("strict_mode_active", false) &&
+                    System.currentTimeMillis() < prefs.getLong("strict_mode_end_time", 0L)
+            if (strictActive) {
+                Toast.makeText(this, "Cannot remove keywords while Strict Mode is active!", Toast.LENGTH_SHORT).show()
+                return@BlockedKeywordAdapter
+            }
             blockedKeywords.remove(keyword)
             saveKeywords()
             updateKeywordList()
@@ -91,17 +127,18 @@ class DashboardActivity : AppCompatActivity() {
     private fun updateKeywordList() {
         keywordAdapter.submitList(blockedKeywords.toList())
         binding.tvBlockedKeywordsHeader.text = "Blocked keywords (${blockedKeywords.size})"
+        updateAdapterState()
     }
 
     private fun setupActions() {
-        // Load keyword filtering switch state
-        val filteringEnabled = prefs.getBoolean("keyword_filtering_enabled", true)
-        binding.switchKeywordFiltering.isChecked = filteringEnabled
-        binding.switchKeywordFiltering.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit { putBoolean("keyword_filtering_enabled", isChecked) }
-        }
-
         binding.btnAddKeyword.setOnClickListener {
+            val strictActive = prefs.getBoolean("strict_mode_active", false) &&
+                    System.currentTimeMillis() < prefs.getLong("strict_mode_end_time", 0L)
+            if (strictActive) {
+                Toast.makeText(this, "Cannot add keywords while Strict Mode is active!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val text = binding.etNewKeyword.text.toString().trim()
             if (text.isEmpty()) {
                 Toast.makeText(this, "Please enter a keyword or phrase", Toast.LENGTH_SHORT).show()
@@ -114,12 +151,56 @@ class DashboardActivity : AppCompatActivity() {
             updateKeywordList()
         }
 
+        binding.tvToggleReveal.setOnClickListener {
+            if (!isKeywordsRevealed) {
+                // Ask are you sure?
+                AlertDialog.Builder(this)
+                    .setTitle("Reveal Keywords?")
+                    .setMessage("Are you sure? This allows you to view your blocked keywords.")
+                    .setPositiveButton("Yes, Show") { _, _ ->
+                        isKeywordsRevealed = true
+                        binding.tvToggleReveal.text = "Hide keywords"
+                        updateAdapterState()
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            } else {
+                isKeywordsRevealed = false
+                binding.tvToggleReveal.text = "Show keywords"
+                updateAdapterState()
+            }
+        }
+
+        binding.cardStrictMode.setOnClickListener {
+            val strictActive = prefs.getBoolean("strict_mode_active", false) &&
+                    System.currentTimeMillis() < prefs.getLong("strict_mode_end_time", 0L)
+            if (strictActive) {
+                Toast.makeText(this, "Strict Mode is currently active and locked!", Toast.LENGTH_SHORT).show()
+            } else {
+                startActivity(Intent(this, StrictModelActivity::class.java))
+            }
+        }
+
+        binding.layoutYouTube.setOnClickListener {
+            AppConfigBottomSheet.newInstance("YouTube").show(supportFragmentManager, "AppConfigBottomSheet")
+        }
+        binding.layoutInstagram.setOnClickListener {
+            AppConfigBottomSheet.newInstance("Instagram").show(supportFragmentManager, "AppConfigBottomSheet")
+        }
+        binding.layoutTikTok.setOnClickListener {
+            AppConfigBottomSheet.newInstance("TikTok").show(supportFragmentManager, "AppConfigBottomSheet")
+        }
+        binding.layoutTwitter.setOnClickListener {
+            AppConfigBottomSheet.newInstance("X/Twitter").show(supportFragmentManager, "AppConfigBottomSheet")
+        }
+
         binding.imgProfileAvatar.setOnClickListener {
             ProfileBottomSheet().show(supportFragmentManager, "ProfileBottomSheet")
         }
 
         binding.navActivity.setOnClickListener {
-            Toast.makeText(this, "Activity screen coming soon", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, VetoActivityActivity::class.java))
+            finish()
         }
     }
 }
