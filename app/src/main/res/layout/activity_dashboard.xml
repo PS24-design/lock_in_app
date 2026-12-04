@@ -10,6 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:fillViewport="true"
+        android:scrollbars="none"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/bottomNav">
 
@@ -77,42 +78,67 @@
             </LinearLayout>
 
             <!-- Accessibility Service Warning Banner (hidden by default, shown if service is off) -->
-            <LinearLayout
+
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAccessibilityWarning"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_card"
-                android:backgroundTint="#3B1C1C"
                 android:clickable="true"
                 android:focusable="true"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:visibility="gone">
+                android:stateListAnimator="@animator/card_press"
+                app:cardBackgroundColor="@color/veto_teal_surface"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:rippleColor="@color/veto_teal_stroke"
+                app:strokeColor="@color/veto_teal_stroke"
+                app:strokeWidth="1.5dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="⚠️ Accessibility Service Disabled"
-                    android:textColor="#FCA5A5"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="VETO needs Accessibility enabled in Settings to filter YouTube searches. Tap here to enable."
-                    android:textColor="@color/lockin_text_primary"
-                    android:textSize="12sp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-            </LinearLayout>
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_info"
+                            app:tint="@color/veto_teal_accent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:text="Accessibility Service Disabled"
+                            android:textColor="@color/veto_teal_accent"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="VETO needs Accessibility enabled in Settings to block apps and filter specific searches. Tap here to enable."
+                        android:textColor="@color/veto_teal_text"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Tagline / Headers -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Your feed. Your rules."
+                android:text="No Excuses. No Compromises."
                 android:textColor="@color/lockin_text_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -121,7 +147,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Keep the apps. Filter the distractions."
+                android:text="Comfort ends where discipline begins."
                 android:textColor="@color/lockin_text_secondary"
                 android:textSize="13sp" />
 
@@ -281,7 +307,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Lock down the apps entirely—not just keywords."
+                        android:text="Lock down the apps entirely."
                         android:textColor="@color/lockin_text_secondary"
                         android:textSize="12sp" />
 
@@ -465,22 +491,26 @@
     <LinearLayout
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="64dp"
         android:background="@color/lockin_surface"
         android:gravity="center"
         android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
             android:layout_weight="1"
+            android:background="@drawable/bg_nav_pill_active"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:contentDescription="Home"
                 android:src="@drawable/home"
                 app:tint="@color/lockin_accent" />
@@ -488,25 +518,30 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:text="Home"
                 android:textColor="@color/lockin_accent"
-                android:textSize="11sp" />
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/navActivity"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:contentDescription="Activity"
                 android:src="@drawable/activity"
                 app:tint="@color/lockin_text_secondary" />
@@ -514,9 +549,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:text="Activity"
                 android:textColor="@color/lockin_text_secondary"
-                android:textSize="11sp" />
+                android:textSize="13sp" />
 
         </LinearLayout>
 

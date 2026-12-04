@@ -8,7 +8,6 @@ import android.provider.Settings
 import android.text.TextUtils
 import android.view.View
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -30,6 +29,15 @@ class DashboardActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityDashboardBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        try {
+            val intent = Intent(this, VetoForegroundService::class.java)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                startForegroundService(intent)
+            } else {
+                startService(intent)
+            }
+        } catch (_: Exception) {}
 
         loadKeywords()
         setupKeywordList()
@@ -153,17 +161,19 @@ class DashboardActivity : AppCompatActivity() {
 
         binding.tvToggleReveal.setOnClickListener {
             if (!isKeywordsRevealed) {
-                // Ask are you sure?
-                AlertDialog.Builder(this)
-                    .setTitle("Reveal Keywords?")
-                    .setMessage("Are you sure? This allows you to view your blocked keywords.")
-                    .setPositiveButton("Yes, Show") { _, _ ->
+                VetoDialog.show(
+                    context = this,
+                    title = "Reveal Keywords?",
+                    message = "Are you sure? This allows you to view your blocked keywords.",
+                    iconRes = R.drawable.ic_setting_shield,
+                    primaryText = "Yes, Show",
+                    secondaryText = "Cancel",
+                    onPrimary = {
                         isKeywordsRevealed = true
                         binding.tvToggleReveal.text = "Hide keywords"
                         updateAdapterState()
                     }
-                    .setNegativeButton("Cancel", null)
-                    .show()
+                )
             } else {
                 isKeywordsRevealed = false
                 binding.tvToggleReveal.text = "Show keywords"
@@ -200,6 +210,8 @@ class DashboardActivity : AppCompatActivity() {
 
         binding.navActivity.setOnClickListener {
             startActivity(Intent(this, VetoActivityActivity::class.java))
+            @Suppress("DEPRECATION")
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
             finish()
         }
     }
